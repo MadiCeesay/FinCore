@@ -1,0 +1,50 @@
+version: "3.9"
+
+# FinCore Micro-Banking Platform – Docker Compose
+# Run everything with: docker-compose up --build
+
+services:
+
+  postgres:
+    image: postgres:16
+    container_name: fincore-postgres
+    environment:
+      POSTGRES_DB: fincoredb
+      POSTGRES_USER: fincore
+      POSTGRES_PASSWORD: fincore123
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U fincore -d fincoredb"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  java-backend:
+    build:
+      context: ./java-backend
+      dockerfile: Dockerfile
+    container_name: fincore-java
+    ports:
+      - "8080:8080"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/fincoredb
+      SPRING_DATASOURCE_USERNAME: fincore
+      SPRING_DATASOURCE_PASSWORD: fincore123
+      FINCORE_ANALYTICS_URL: http://python-analytics:5000
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  python-analytics:
+    build:
+      context: ./python-analytics
+      dockerfile: Dockerfile
+    container_name: fincore-python
+    ports:
+      - "5000:5000"
+
+volumes:
+  pgdata:
