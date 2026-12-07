@@ -9,7 +9,9 @@ public enum Biller {
     NAWEC_WATER("NAWEC Water", "WATER", "Customer number", false),
     AIRTIME_QCELL("QCell airtime", "AIRTIME", "Phone number", false),
     AIRTIME_AFRICELL("Africell airtime", "AIRTIME", "Phone number", false),
-    AIRTIME_GAMCEL("Gamcel airtime", "AIRTIME", "Phone number", false);
+    AIRTIME_GAMCEL("Gamcel airtime", "AIRTIME", "Phone number", false),
+    GOVERNMENT_FEES("Government fees", "GOVERNMENT", "Payment reference", false),
+    UTG_FEES("University of The Gambia fees", "SCHOOL", "Student ID", false);
 
     private final String displayName;
     private final String category;
