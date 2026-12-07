@@ -68,3 +68,5 @@ woolu:
   cors-allowed-origins: ${CORS_ALLOWED_ORIGINS:*}
   fx:
     rates: {}
+  banks:
+    partners: {}

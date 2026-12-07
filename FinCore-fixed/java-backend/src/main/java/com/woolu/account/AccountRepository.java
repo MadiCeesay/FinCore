@@ -22,6 +22,15 @@ public interface AccountRepository extends JpaRepository<Account, UUID> {
         return findByMemberTypeAndStatus(memberId, type, Account.Status.ACTIVE);
     }
 
+    @Query("select a from Account a where a.institution.id = :institutionId and a.type = :type and a.status = :status")
+    List<Account> findByInstitutionTypeAndStatus(@Param("institutionId") UUID institutionId,
+                                                 @Param("type") Account.Type type,
+                                                 @Param("status") Account.Status status);
+
+    default List<Account> findOsusuAccountsOfInstitution(UUID institutionId) {
+        return findByInstitutionTypeAndStatus(institutionId, Account.Type.OSUSU, Account.Status.ACTIVE);
+    }
+
     Optional<Account> findByAccountNumber(String accountNumber);
 
     boolean existsByAccountNumber(String accountNumber);

@@ -42,7 +42,7 @@ class AuthAndTransferFlowTest {
 
         mvc.perform(get("/api/v1/accounts").header("Authorization", "Bearer " + token))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.totalBalance").value(24200.00))
+                .andExpect(jsonPath("$.totalBalance").value(30400.00))
                 .andExpect(jsonPath("$.totalOwed").value(8750.00));
 
         mvc.perform(get("/api/v1/recipients/lookup").param("phone", "9905566")

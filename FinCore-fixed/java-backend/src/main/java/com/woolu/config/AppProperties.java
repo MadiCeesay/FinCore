@@ -24,6 +24,7 @@ public class AppProperties {
     private Limits limits = new Limits();
     private Payments payments = new Payments();
     private Fx fx = new Fx();
+    private Banks banks = new Banks();
     private boolean seedDemoData = false;
     /** Origins allowed to call the API from a browser (web dashboard, Expo web). */
     private List<String> corsAllowedOrigins = new ArrayList<>(List.of("*"));
@@ -84,5 +85,12 @@ public class AppProperties {
     public static class Fx {
         /** Indicative rates: units of GMD for one unit of the currency. Empty until a rate source is connected. */
         private Map<String, BigDecimal> rates = new LinkedHashMap<>();
+    }
+
+    @Getter
+    @Setter
+    public static class Banks {
+        /** Partner banks members can link: code -> display name. Empty until partnerships are signed. */
+        private Map<String, String> partners = new LinkedHashMap<>();
     }
 }

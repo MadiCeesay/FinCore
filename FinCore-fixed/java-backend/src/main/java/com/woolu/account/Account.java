@@ -29,7 +29,7 @@ import java.util.UUID;
 
 /**
  * A member's account at one institution.
- * SAVINGS and OSUSU balances are money the member holds; a LOAN balance is the amount still owed.
+ * SAVINGS, OSUSU and GOAL balances are money the member holds; a LOAN balance is the amount still owed.
  * The balance is only ever changed inside a locked transaction that also writes ledger lines.
  */
 @Entity
@@ -38,7 +38,7 @@ import java.util.UUID;
 @NoArgsConstructor
 public class Account {
 
-    public enum Type { SAVINGS, OSUSU, LOAN }
+    public enum Type { SAVINGS, OSUSU, LOAN, GOAL }
 
     public enum Status { ACTIVE, FROZEN, CLOSED }
 
@@ -111,7 +111,7 @@ public class Account {
     }
 
     public boolean holdsMoney() {
-        return type == Type.SAVINGS || type == Type.OSUSU;
+        return type == Type.SAVINGS || type == Type.OSUSU || type == Type.GOAL;
     }
 
     /** Money in: a deposit, contribution or incoming transfer. */

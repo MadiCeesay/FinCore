@@ -29,7 +29,10 @@ public class TransactionRecord {
 
     public enum Direction { IN, OUT }
 
-    public enum Type { TRANSFER_IN, TRANSFER_OUT, DEPOSIT, CONTRIBUTION, BILL_PAYMENT, LOAN_REPAYMENT, INTEREST }
+    public enum Type {
+        TRANSFER_IN, TRANSFER_OUT, DEPOSIT, CONTRIBUTION, BILL_PAYMENT, LOAN_REPAYMENT, INTEREST,
+        GOAL_SAVE, GOAL_WITHDRAW, MERCHANT_PAYMENT
+    }
 
     public enum Status { PENDING, COMPLETED, FAILED }
 

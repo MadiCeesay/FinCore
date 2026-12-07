@@ -15,6 +15,8 @@ docker compose up --build
 - Dev profile: every OTP is `123456`; demo members are created:
   - Awa Jallow `+220 770 1234`, PIN `2580` (savings, osusu, loan)
   - Lamin Sanneh `+220 990 5566`, PIN `2580`
+  - Fatou Ceesay `+220 700 5511`, PIN `2580` (osusu member, next payout)
+  - Demo shop for scan to pay: code `48213` (Bakoteh Mini Market)
 
 ## Run the tests (no Java needed on your PC)
 
@@ -39,6 +41,11 @@ On Windows PowerShell use `-v "${PWD}:/app"`.
 | Loan | `GET /loans/{loanAccountId}`, `POST /loans/{loanAccountId}/repayments` |
 | Activity | `GET /transactions?direction=IN|OUT&page=0&size=20` |
 | Exchange | `GET /fx/rates` (indicative only) |
+| Save | `GET /goals`, `POST /goals`, `POST /goals/{id}/deposits`, `POST /goals/{id}/withdrawals` |
+| Osusu | `GET /osusu`, `GET /osusu/{institutionId}` (contributions: `POST /deposits/mobile-money` into the osusu account) |
+| Insights | `GET /insights?month=2026-11` |
+| Bank | `GET /banks/partners`, `GET /banks/links`, `POST /banks/links` (pending until a bank partner is connected) |
+| Scan to pay | `GET /merchants/{code}`, `POST /merchants/{code}/payments` (QR holds `woolu:merchant:CODE`) |
 
 Every request that moves money needs an `Idempotency-Key` header (a new UUID per action; reuse it
 only when retrying the same action) and the member's PIN in the body.
@@ -73,4 +80,6 @@ only when retrying the same action) and the member's PIN in the body.
 - Real Modem Pay adapter (`SandboxMobileMoneyGateway` stands in; implement `MobileMoneyGateway`).
 - Real biller aggregator (bill payments are sandbox).
 - Live FX rate source (`woolu.fx.rates` is empty).
+- Auto-save scheduler for goals (settings are stored; nothing runs them yet).
+- Osusu payout execution and group management endpoints.
 - Staff web dashboard endpoints (registering members, teller deposits, loan approval).

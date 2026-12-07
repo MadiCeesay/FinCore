@@ -63,10 +63,26 @@ public class TransferService {
         String fingerprint = "transfer|" + req.fromAccountId() + "|" + req.toPhone() + "|" + req.toAccountNumber()
                 + "|" + amount.toPlainString() + "|" + req.note();
         return tx.execute(status -> idempotency.run(memberId, idempotencyKey, fingerprint,
-                TransferDtos.TransferReceipt.class, () -> execute(memberId, req, amount)));
+                TransferDtos.TransferReceipt.class,
+                () -> execute(memberId, req, amount, TransactionRecord.Type.TRANSFER_OUT, null)));
     }
 
-    private TransferDtos.TransferReceipt execute(UUID memberId, TransferDtos.TransferRequest req, BigDecimal amount) {
+    /** Pays a shop (scan to pay). Same safety as a transfer; shows the shop's name instead of the owner's. */
+    public TransferDtos.TransferReceipt payMerchant(UUID memberId, String idempotencyKey, UUID fromAccountId,
+                                                    String merchantAccountNumber, String merchantName,
+                                                    BigDecimal rawAmount, String pin) {
+        pins.verify(memberId, pin);
+        BigDecimal amount = Money.normalize(rawAmount);
+        TransferDtos.TransferRequest req = new TransferDtos.TransferRequest(fromAccountId, null,
+                merchantAccountNumber, amount, "Paid " + merchantName, pin);
+        String fingerprint = "merchant|" + fromAccountId + "|" + merchantAccountNumber + "|" + amount.toPlainString();
+        return tx.execute(status -> idempotency.run(memberId, idempotencyKey, fingerprint,
+                TransferDtos.TransferReceipt.class,
+                () -> execute(memberId, req, amount, TransactionRecord.Type.MERCHANT_PAYMENT, merchantName)));
+    }
+
+    private TransferDtos.TransferReceipt execute(UUID memberId, TransferDtos.TransferRequest req, BigDecimal amount,
+                                                 TransactionRecord.Type outType, String displayName) {
         UUID destinationId = resolveDestination(req);
         if (destinationId.equals(req.fromAccountId())) {
             throw ApiException.badRequest("SAME_ACCOUNT", "You can't send money to the same account");
@@ -98,6 +114,7 @@ public class TransferService {
 
         String reference = References.newReference("WL");
         Member recipient = to.getMember();
+        String recipientName = displayName != null ? displayName : recipient.getFullName();
         String note = req.note() == null || req.note().isBlank() ? null : req.note().trim();
 
         ledger.entry(reference, "TRANSFER", "Transfer " + from.getAccountNumber() + " to " + to.getAccountNumber())
@@ -108,10 +125,10 @@ public class TransferService {
         Instant now = Instant.now();
         transactions.save(TransactionRecord.builder()
                 .memberId(sender.getId()).accountId(from.getId())
-                .direction(TransactionRecord.Direction.OUT).type(TransactionRecord.Type.TRANSFER_OUT)
+                .direction(TransactionRecord.Direction.OUT).type(outType)
                 .amount(amount).balanceAfter(from.getBalance())
-                .counterparty(recipient.getFullName())
-                .description(note != null ? note : "Sent to " + recipient.getFullName())
+                .counterparty(recipientName)
+                .description(note != null ? note : "Sent to " + recipientName)
                 .reference(reference).createdAt(now).build());
         transactions.save(TransactionRecord.builder()
                 .memberId(recipient.getId()).accountId(to.getId())
@@ -122,13 +139,13 @@ public class TransferService {
                 .reference(reference).createdAt(now).build());
 
         notifier.smsAfterCommit(sender.getPhone(), "Woolu: you sent " + Money.format(amount) + " to "
-                + recipient.getFullName() + ". Ref " + reference + ". Balance " + Money.format(from.getBalance()) + ".");
+                + recipientName + ". Ref " + reference + ". Balance " + Money.format(from.getBalance()) + ".");
         notifier.smsAfterCommit(recipient.getPhone(), "Woolu: you received " + Money.format(amount) + " from "
                 + sender.getFullName() + ". Ref " + reference + ".");
 
         return new TransferDtos.TransferReceipt(reference, amount, BigDecimal.ZERO.setScale(2), from.getId(),
                 from.getInstitution().getName() + " · " + from.getName(), from.getBalance(),
-                recipient.getFullName(), to.getInstitution().getName(), now);
+                recipientName, to.getInstitution().getName(), now);
     }
 
     private UUID resolveDestination(TransferDtos.TransferRequest req) {
