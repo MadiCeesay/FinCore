@@ -1,0 +1,19 @@
+spring:
+  datasource:
+    url: jdbc:h2:mem:woolu;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DEFAULT_NULL_ORDERING=HIGH;DB_CLOSE_DELAY=-1;LOCK_TIMEOUT=10000
+    username: sa
+    password:
+    driver-class-name: org.h2.Driver
+
+woolu:
+  jwt:
+    secret: test-secret-0123456789abcdef0123456789abcdef
+  otp:
+    dev-mode: true
+    resend-cooldown: 0s
+  transfers:
+    cross-institution-enabled: true
+  seed-demo-data: true
+  payments:
+    sandbox-auto-complete: true
+    webhook-secret: test-webhook-secret

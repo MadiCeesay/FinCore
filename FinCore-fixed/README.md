@@ -1,3 +1,14 @@
+# Woolu (formerly FinCore)
+
+> **Now:** this repository is becoming **Woolu**, a core banking platform and member app for Gambian
+> credit unions and savings groups. The new backend lives in `java-backend/` — see
+> [`java-backend/README.md`](java-backend/README.md) for how to run it, the API, and what is still to do.
+> Quick start: `docker compose up --build`, then open http://localhost:8080/swagger-ui.html.
+>
+> The original CPS 314 coursework description is kept below for reference.
+
+---
+
 # FinCore Micro-Banking Platform
 ### CPS 314 – Organization of Programming Languages
 #### Three-Week Practical Assignment
