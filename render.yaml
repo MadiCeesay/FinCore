@@ -1,0 +1,35 @@
+# Render Blueprint: the Woolu API (Docker) and its PostgreSQL database.
+# Render dashboard -> New -> Blueprint -> pick this repo.
+# This is a DEMO deployment: the "dev" profile uses the fixed code 123456 and loads demo members.
+databases:
+  - name: woolu-db
+    plan: free
+    databaseName: woolu
+    user: woolu
+
+services:
+  - type: web
+    name: woolu-api
+    runtime: docker
+    plan: free
+    branch: main
+    rootDir: FinCore-fixed/java-backend
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /actuator/health
+    envVars:
+      - key: SPRING_PROFILES_ACTIVE
+        value: dev
+      - key: JWT_SECRET
+        generateValue: true
+      - key: JAVA_TOOL_OPTIONS
+        value: "-XX:+UseSerialGC -Xss512k"
+      - key: DB_HOST
+        fromDatabase: { name: woolu-db, property: host }
+      - key: DB_PORT
+        fromDatabase: { name: woolu-db, property: port }
+      - key: DB_NAME
+        fromDatabase: { name: woolu-db, property: database }
+      - key: DB_USERNAME
+        fromDatabase: { name: woolu-db, property: user }
+      - key: DB_PASSWORD
+        fromDatabase: { name: woolu-db, property: password }

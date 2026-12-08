@@ -3,7 +3,8 @@ spring:
   application:
     name: woolu-api
   datasource:
-    url: ${DB_URL:jdbc:postgresql://localhost:5432/woolu}
+    # Either set DB_URL, or DB_HOST/DB_PORT/DB_NAME (what Render's database gives you).
+    url: ${DB_URL:jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:woolu}}
     username: ${DB_USERNAME:woolu}
     password: ${DB_PASSWORD:woolu}
   jpa:
