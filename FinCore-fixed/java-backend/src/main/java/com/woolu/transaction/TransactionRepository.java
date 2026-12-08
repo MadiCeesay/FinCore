@@ -11,6 +11,8 @@ import java.util.UUID;
 
 public interface TransactionRepository extends JpaRepository<TransactionRecord, UUID> {
 
+    boolean existsByMemberId(UUID memberId);
+
     Page<TransactionRecord> findByMemberIdOrderByCreatedAtDesc(UUID memberId, Pageable pageable);
 
     Page<TransactionRecord> findByMemberIdAndDirectionOrderByCreatedAtDesc(UUID memberId,

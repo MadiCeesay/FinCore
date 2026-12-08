@@ -8,7 +8,10 @@ import '../widgets/common.dart';
 import '../widgets/money_widgets.dart';
 
 class SendScreen extends StatefulWidget {
-  const SendScreen({super.key});
+  const SendScreen({super.key, this.initialPhone});
+
+  /// Filled in when the person scanned someone's Woolu QR code.
+  final String? initialPhone;
   @override
   State<SendScreen> createState() => _SendScreenState();
 }
@@ -21,6 +24,18 @@ class _SendScreenState extends State<SendScreen> {
   String? _recipient;
   bool _busy = false;
   String _key = ApiClient.newIdempotencyKey();
+
+  @override
+  void initState() {
+    super.initState();
+    final phone = widget.initialPhone;
+    if (phone != null && phone.isNotEmpty) {
+      _phone.text = phone;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _lookup();
+      });
+    }
+  }
 
   Future<void> _lookup() async {
     if (_phone.text.trim().length < 7) return;

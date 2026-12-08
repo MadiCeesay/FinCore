@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+import 'package:mobile_scanner/mobile_scanner.dart';
 import 'package:provider/provider.dart';
 
 import '../api/api_client.dart';
@@ -7,8 +9,10 @@ import '../theme.dart';
 import '../widgets/common.dart';
 import '../widgets/money_widgets.dart';
 
-/// Pay a shop by its number. (Camera scanning will be added with the native app build;
-/// the QR holds "woolu:merchant:CODE", the same code typed here.)
+/// Scan a Woolu QR code with the camera, or type a shop number.
+/// Shop QR codes hold "woolu:merchant:CODE"; a member's QR (Profile) holds "woolu:pay:PHONE".
+/// In a browser the camera needs https (or localhost); over plain http on a phone,
+/// typing the shop number still works.
 class ScanScreen extends StatefulWidget {
   const ScanScreen({super.key});
   @override
@@ -22,6 +26,45 @@ class _ScanScreenState extends State<ScanScreen> {
   Account? _from;
   bool _busy = false;
   String _key = ApiClient.newIdempotencyKey();
+  bool _handlingScan = false;
+
+  final MobileScannerController _camera = MobileScannerController(
+    detectionSpeed: DetectionSpeed.noDuplicates,
+    formats: const [BarcodeFormat.qrCode],
+  );
+
+  @override
+  void dispose() {
+    _camera.dispose();
+    _code.dispose();
+    _amount.dispose();
+    super.dispose();
+  }
+
+  Future<void> _onDetect(BarcodeCapture capture) async {
+    final raw = capture.barcodes.isEmpty ? null : capture.barcodes.first.rawValue;
+    if (raw == null || _handlingScan || _shop != null) return;
+    _handlingScan = true;
+    final value = raw.trim();
+    try {
+      if (value.startsWith('woolu:pay:')) {
+        final phone = value.substring('woolu:pay:'.length);
+        await _camera.stop();
+        if (mounted) context.pushReplacement('/send?to=${Uri.encodeQueryComponent(phone)}');
+        return;
+      }
+      final code = value.startsWith('woolu:merchant:') ? value.substring('woolu:merchant:'.length) : value;
+      if (RegExp(r'^\d{4,8}$').hasMatch(code)) {
+        _code.text = code;
+        await _find();
+        if (_shop != null) await _camera.stop();
+        return;
+      }
+      if (mounted) showError(context, ApiException('NOT_WOOLU', 'That QR code is not a Woolu code'));
+    } finally {
+      _handlingScan = false;
+    }
+  }
 
   Future<void> _find() async {
     final code = _code.text.replaceFirst('woolu:merchant:', '').trim();
@@ -66,16 +109,35 @@ class _ScanScreenState extends State<ScanScreen> {
   Widget build(BuildContext context) => Scaffold(
         appBar: AppBar(title: const Text('Scan to pay')),
         body: ListView(padding: const EdgeInsets.all(20), children: [
-          Container(
-            height: 220,
-            decoration: BoxDecoration(color: const Color(0xFF0B140D), borderRadius: BorderRadius.circular(24)),
-            child: const Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-              Icon(Icons.qr_code_scanner, color: WooluColors.leaf, size: 72),
-              SizedBox(height: 12),
-              Text('Camera scanning comes with the phone app.\nFor now, type the shop number below.',
-                  textAlign: TextAlign.center, style: TextStyle(color: Color(0xFFD7F2D7))),
-            ]),
-          ),
+          if (_shop == null) ...[
+            ClipRRect(
+              borderRadius: BorderRadius.circular(24),
+              child: SizedBox(
+                height: 300,
+                child: Stack(fit: StackFit.expand, children: [
+                  Container(color: const Color(0xFF0B140D)),
+                  MobileScanner(controller: _camera, onDetect: _onDetect),
+                  // Viewfinder.
+                  Center(
+                    child: Container(
+                      width: 200,
+                      height: 200,
+                      decoration: BoxDecoration(
+                        border: Border.all(color: WooluColors.leaf, width: 3),
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                    ),
+                  ),
+                ]),
+              ),
+            ),
+            const SizedBox(height: 10),
+            const Text('Point your camera at a Woolu QR code',
+                textAlign: TextAlign.center, style: TextStyle(color: WooluColors.muted)),
+            const SizedBox(height: 4),
+            const Text("Camera not working? Type the shop number below.",
+                textAlign: TextAlign.center, style: TextStyle(color: WooluColors.muted, fontSize: 12)),
+          ],
           const SizedBox(height: 16),
           TextField(
             controller: _code,
