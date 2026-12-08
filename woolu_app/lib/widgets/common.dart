@@ -40,27 +40,34 @@ class GreenCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
         width: double.infinity,
-        padding: const EdgeInsets.all(20),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(24),
-          gradient: WooluColors.cardGradient,
           boxShadow: [BoxShadow(color: WooluColors.green.withOpacity(0.25), blurRadius: 18, offset: const Offset(0, 8))],
         ),
-        child: Stack(children: [
-          Positioned(
-            right: -40,
-            top: -60,
-            child: Container(
-              width: 160,
-              height: 160,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                gradient: RadialGradient(colors: [Colors.white.withOpacity(0.22), Colors.white.withOpacity(0)]),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(24),
+          child: Stack(children: [
+            // Card colour.
+            Positioned.fill(child: DecoratedBox(decoration: BoxDecoration(gradient: WooluColors.cardGradient))),
+            // Soft sun-like glow in the top-right corner, clipped to the card's rounded edge.
+            Positioned.fill(
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: RadialGradient(
+                    center: const Alignment(0.95, -1.1),
+                    radius: 0.9,
+                    colors: [Colors.white.withOpacity(0.30), Colors.white.withOpacity(0.08), Colors.white.withOpacity(0)],
+                    stops: const [0, 0.45, 1],
+                  ),
+                ),
               ),
             ),
-          ),
-          DefaultTextStyle.merge(style: const TextStyle(color: Colors.white), child: child),
-        ]),
+            Padding(
+              padding: const EdgeInsets.all(20),
+              child: DefaultTextStyle.merge(style: const TextStyle(color: Colors.white), child: child),
+            ),
+          ]),
+        ),
       );
 }
 
