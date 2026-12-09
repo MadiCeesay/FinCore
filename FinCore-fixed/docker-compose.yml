@@ -1,50 +1,49 @@
-version: "3.9"
-
-# FinCore Micro-Banking Platform – Docker Compose
-# Run everything with: docker-compose up --build
+# Woolu local stack: PostgreSQL + Woolu API (+ optional Python analytics).
+# Start:  docker compose up --build
+# API:    http://localhost:8080/swagger-ui.html
+# Uses the "dev" profile: OTP is always 123456 and demo members are created. Never use with real data.
 
 services:
-
   postgres:
     image: postgres:16
-    container_name: fincore-postgres
+    container_name: woolu-postgres
     environment:
-      POSTGRES_DB: fincoredb
-      POSTGRES_USER: fincore
-      POSTGRES_PASSWORD: fincore123
+      POSTGRES_DB: woolu
+      POSTGRES_USER: woolu
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-woolu-local-only}
     ports:
       - "5432:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U fincore -d fincoredb"]
-      interval: 10s
+      test: ["CMD-SHELL", "pg_isready -U woolu -d woolu"]
+      interval: 5s
       timeout: 5s
-      retries: 5
+      retries: 10
 
-  java-backend:
+  api:
     build:
       context: ./java-backend
-      dockerfile: Dockerfile
-    container_name: fincore-java
+    container_name: woolu-api
     ports:
       - "8080:8080"
     environment:
-      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/fincoredb
-      SPRING_DATASOURCE_USERNAME: fincore
-      SPRING_DATASOURCE_PASSWORD: fincore123
-      FINCORE_ANALYTICS_URL: http://python-analytics:5000
+      SPRING_PROFILES_ACTIVE: dev
+      DB_URL: jdbc:postgresql://postgres:5432/woolu
+      DB_USERNAME: woolu
+      DB_PASSWORD: ${DB_PASSWORD:-woolu-local-only}
+      JWT_SECRET: ${JWT_SECRET:-local-dev-secret-please-change-0123456789}
     depends_on:
       postgres:
         condition: service_healthy
 
-  python-analytics:
+  analytics:
     build:
       context: ./python-analytics
-      dockerfile: Dockerfile
-    container_name: fincore-python
+    container_name: woolu-analytics
     ports:
       - "5000:5000"
+    profiles: ["analytics"]
 
 volumes:
   pgdata:

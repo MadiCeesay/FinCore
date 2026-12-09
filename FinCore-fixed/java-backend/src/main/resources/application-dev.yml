@@ -1,0 +1,14 @@
+# Local development and demos: fixed OTP 123456, demo members, sandbox payments.
+# Never use this profile with real members or real money.
+woolu:
+  jwt:
+    secret: ${JWT_SECRET:dev-only-secret-change-me-0123456789abcdef}
+  otp:
+    dev-mode: true
+  transfers:
+    cross-institution-enabled: true
+  seed-demo-data: ${SEED_DEMO_DATA:true}
+
+logging:
+  level:
+    com.woolu: DEBUG
